@@ -25,7 +25,8 @@ mongoose.connect('mongodb://localhost/productdb');
 const Product = mongoose.model('Product', {
     name: String,
     price: Number,
-    image: String
+    image: String,
+    stock: { type: Number, default: 0 }
 });
 
 // CREATE
@@ -34,7 +35,8 @@ app.post('/products', upload.single('image'),
         const product = new Product({
             name: req.body.name,
             price: req.body.price,
-            image: req.file.filename
+            image: req.file.filename,
+            stock: req.body.stock || 0
         });
         await product.save();
         res.json(product);
@@ -50,7 +52,8 @@ app.put('/products/:id', upload.single('image'),
     async (req, res) => {
         const update = {
             name: req.body.name,
-            price: req.body.price
+            price: req.body.price,
+            stock: req.body.stock
         };
         if (req.file) update.image = req.file.filename;
         const product = await Product.findByIdAndUpdate(
@@ -65,6 +68,22 @@ app.put('/products/:id', upload.single('image'),
 app.delete('/products/:id', async (req, res) => {
     await Product.findByIdAndDelete(req.params.id);
     res.json({ message: "Deleted!" });
+});
+
+// DECREASE STOCK
+app.put('/products/:id/stock', async (req, res) => {
+    const { quantity } = req.body;
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+    }
+    const newStock = product.stock - quantity;
+    if (newStock < 0) {
+        return res.status(400).json({ message: "Insufficient stock" });
+    }
+    product.stock = newStock;
+    await product.save();
+    res.json(product);
 });
 
 app.listen(3002, () =>

@@ -9,5 +9,5 @@ app.use('/products', proxy('http://localhost:3002'));
 app.use('/cart', proxy('http://localhost:3003'));
 app.use('/uploads', proxy('http://localhost:3002'));
 
-app.listen(3000, () =>
-    console.log("API Gateway on port 3000"));
+app.listen(3001, () =>
+    console.log("API Gateway on port 3001"));
